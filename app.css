@@ -114,6 +114,8 @@ header.top h1{text-align:center}
 .c5{overflow:visible}
 .c5 .rcpt{animation:rprint 8s linear infinite}
 .c5 .rtorn{transform:none}
+.c5 .bar{transform-origin:344px 53px;animation:rbar 8s linear infinite}
+@keyframes rbar{0%,30%{transform:scale(1,1)}38%{transform:scale(1.25,.3)}40%{transform:scale(1.3,.15)}41%{transform:scale(.9,1.25)}44%,100%{transform:scale(1,1)}}
 .c5 .strain{opacity:0;animation:rstrain 8s linear infinite}.c5 .smile{animation:rsmile 8s linear infinite}.c5 .eye{transform-origin:52px 66px;animation:reye 8s linear infinite}
 @keyframes rstrain{0%,24%{opacity:0;transform:translate(0,0)}26%{opacity:1}28%{transform:translate(-1px,1px)}30%{transform:translate(1px,-1px)}32%{transform:translate(-1px,0)}34%{transform:translate(1px,1px)}36%{transform:translate(-1px,-1px)}38%{transform:translate(1px,0)}40%{transform:translate(0,0)}42%{opacity:1}46%,100%{opacity:0;transform:translate(0,0)}}
 @keyframes rsmile{0%,24%{opacity:1}26%,44%{opacity:0}46%,100%{opacity:1}}
@@ -121,7 +123,7 @@ header.top h1{text-align:center}
 .c5 .rfall{opacity:0;transform-origin:402px 56px;animation:rfall 8s linear infinite}
 @keyframes rprint{0%{transform:translateX(-240px);animation-timing-function:ease-out}25%,40%{transform:translateX(0)}40.1%,100%{transform:translateX(-240px)}}
 @keyframes rfall{0%,39.9%{opacity:0;transform:translate(0,0) rotate(0)}40%{opacity:1;transform:translate(0,0) rotate(0);animation-timing-function:ease-in-out}48%{opacity:1;transform:translate(-14px,10px) rotate(-12deg)}56%{opacity:1;transform:translate(10px,22px) rotate(10deg)}64%{opacity:1;transform:translate(-10px,32px) rotate(-14deg)}72%{opacity:0;transform:translate(6px,42px) rotate(9deg)}100%{opacity:0;transform:translate(6px,42px) rotate(9deg)}}
-@media(prefers-reduced-motion:reduce){.c5 .rcpt,.c5 .rfall{animation:none}.c5 .rcpt{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.c5 .rcpt,.c5 .rfall,.c5 .bar{animation:none}.c5 .rcpt{transform:translateX(0)}}
 [hidden]{display:none!important}
 .ftx{margin-top:.3rem}.ftx summary{cursor:pointer;color:var(--acc,#4c8dff);font-size:.8rem}.ftx pre{white-space:pre-wrap;word-break:break-word;font:.72rem/1.3 ui-monospace,monospace;max-height:14em;overflow:auto;background:rgba(127,127,127,.12);padding:.4rem;border-radius:6px;margin:.3rem 0 0}
 .candbtns .btn.dim{opacity:.7}
