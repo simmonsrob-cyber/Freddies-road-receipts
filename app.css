@@ -107,3 +107,5 @@ header.top h1{text-align:center}
 .nabtn{margin:0 .4rem;white-space:nowrap}
 .edbtn{background:none;border:0;color:var(--mut,#9aa);font-size:1rem;padding:.2rem .35rem;cursor:pointer;border-radius:.4rem;vertical-align:middle}.edbtn:hover{background:rgba(255,255,255,.1)}
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.8rem}.tri .drop{margin-bottom:0;padding:.6rem .4rem}.tri h2{font-size:1rem;margin:0 0 .4rem}.tri .btn{padding-left:.3rem;padding-right:.3rem;font-size:.85rem}
+.lowdisk{color:#c0392b;font-weight:700}
+.stk{position:sticky;top:0;z-index:3;background:var(--card);padding:.4rem 0}
