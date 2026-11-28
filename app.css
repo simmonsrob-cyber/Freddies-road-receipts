@@ -109,3 +109,5 @@ header.top h1{text-align:center}
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.8rem}.tri .drop{margin-bottom:0;padding:.6rem .4rem}.tri h2{font-size:1rem;margin:0 0 .4rem}.tri .btn{padding-left:.3rem;padding-right:.3rem;font-size:.85rem}
 .lowdisk{color:#c0392b;font-weight:700}
 .stk{position:sticky;top:0;z-index:3;background:var(--card);padding:.4rem 0}
+.dbar{height:8px;border-radius:5px;background:rgba(0,0,0,.18);overflow:hidden;margin:.4rem 0 .15rem}.dbar i{display:block;height:100%;background:currentColor;opacity:.75}.dbar.low i{background:#c0392b;opacity:1}.dtxt{font-size:.8rem;opacity:.9}
+.vbar .dbar,.vbar .dtxt{flex:0 0 100%}
