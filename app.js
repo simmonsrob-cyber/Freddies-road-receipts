@@ -5,8 +5,8 @@ let CODE="";try{CODE=localStorage.getItem("frr-code")||""}catch(e){}
 const U=p=>API+p+(CODE?(p.includes("?")?"&":"?")+"k="+encodeURIComponent(CODE):"");
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PAGE="V33",PI_NEEDS="V28";   // PI_NEEDS: oldest Pi version this page works with. Only raise it when a release changes the Pi.
-const HIST=[["V33","Page only","Stay window split into Hotel, Non Availability and Taxi, each with one Add receipts button. Non-A button removed from the hotel row"],["V32","Page only","Hotel name and date edited with a small pencil next to the hotel name"],["V31","Page only","Non-A button on each hotel row: pick the person, then upload or take photos"],["V30","Page only","Tap or hover the 6 of 8 number for a done / missing popup, trip overview with who is missing"],["V29","Page only","Upload progress and a who-was-it check shown on screen"],["V28","Pi update needed","Crop outline starts on the detected paper edges. CNA removed, taxis can attach to a hotel"],["V27","Page only","Shrink is automatic, receipt window layout, version bar"],["V26","Page only","Stays open in place. (The V26 Pi zip only changed the version number.)"],["V25","Pi update needed","PDF and Word uploads, pick the person for Taxi and CNA"],["V24","Pi update needed","Non Availability and archive changes"],["V23","Pi update needed","Dev tools, archived missions, Taxi and CNA holder"]];const vnum=v=>+(String(v||"").replace(/\D/g,"")||0);
+const PAGE="V34",PI_NEEDS="V28";   // PI_NEEDS: oldest Pi version this page works with. Only raise it when a release changes the Pi.
+const HIST=[["V34","Page only","Hotel, Non-A and Taxi upload boxes sit side by side"],["V33","Page only","Stay window split into Hotel, Non Availability and Taxi, each with one Add receipts button. Non-A button removed from the hotel row"],["V32","Page only","Hotel name and date edited with a small pencil next to the hotel name"],["V31","Page only","Non-A button on each hotel row: pick the person, then upload or take photos"],["V30","Page only","Tap or hover the 6 of 8 number for a done / missing popup, trip overview with who is missing"],["V29","Page only","Upload progress and a who-was-it check shown on screen"],["V28","Pi update needed","Crop outline starts on the detected paper edges. CNA removed, taxis can attach to a hotel"],["V27","Page only","Shrink is automatic, receipt window layout, version bar"],["V26","Page only","Stays open in place. (The V26 Pi zip only changed the version number.)"],["V25","Pi update needed","PDF and Word uploads, pick the person for Taxi and CNA"],["V24","Pi update needed","Non Availability and archive changes"],["V23","Pi update needed","Dev tools, archived missions, Taxi and CNA holder"]];const vnum=v=>+(String(v||"").replace(/\D/g,"")||0);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 async function api(path,body,method){
@@ -298,17 +298,18 @@ function stayPanel(t,b){
   return `${aw?`<div class="card"><a class="lnk" href="#/review/${t.id}">${aw} receipt${aw>1?"s":""} to review</a></div>`:""}
   ${pr?`<div class="card">Reading ${pr} receipt${pr>1?"s":""}… this page updates by itself.</div>`:""}
   <button class="btn pri sret">Save and return</button>
-  <div class="drop">
-   <div class="step"><b>Hotel receipts</b></div><div class="dd mut">On a computer you can also drag photos, PDFs or Word files onto this box.</div>
-   <input type="file" class="files" ${FA} multiple hidden>
-   <button class="btn pri pick">Add receipts</button>
-   <div class="mut" style="margin:.4rem 0">Files are named: last name, today's date, then Hotel.</div>
-   <div class="prog-box"></div></div>
-  <div class="card"><h2>Non Availability</h2>
-   <label class="row" style="gap:.6rem;min-height:44px"><input type="checkbox" class="nreq" ${req?"checked":""} ${anyN?"disabled":""}> <span>Non Availability required for this stay</span></label>
-   ${req?`<div class="row sp"><span class="mut">Everyone needs one. Tap the number to see who.</span><span class="pill tap ${t.members.length-t.members.filter(i=>nh.has(i)).length?"bad":"ok"}" data-who="p${b.id}" data-have="${esc(t.members.filter(i=>nh.has(i)).map(i=>last(P(i))).join("|"))}" data-miss="${esc(t.members.filter(i=>!nh.has(i)).map(i=>last(P(i))).join("|"))}" role="button" tabindex="0">${t.members.filter(i=>nh.has(i)).length} of ${t.members.length}</span></div>`:`<div class="mut">Not required for this stay.</div>`}
-   <button class="btn pri npick">Add receipts</button><input type="file" class="nfiles" ${FA} multiple hidden></div>
-  <div class="card"><h2>Taxi</h2><div class="mut" style="margin-bottom:.5rem">Pick who got the taxi, then add the receipt.</div><button class="btn pri tpick">Add receipts</button></div>
+  <div class="tri">
+   <div class="drop"><h2>Hotel</h2>
+    <input type="file" class="files" ${FA} multiple hidden>
+    <button class="btn pri pick">Add receipts</button>
+    <div class="prog-box"></div></div>
+   <div class="drop"><h2>Non-A</h2>
+    <label class="row" style="gap:.4rem;justify-content:center;min-height:36px"><input type="checkbox" class="nreq" ${req?"checked":""} ${anyN?"disabled":""}> <span>Required</span></label>
+    ${req?`<div class="row" style="justify-content:center"><span class="pill tap ${t.members.length-t.members.filter(i=>nh.has(i)).length?"bad":"ok"}" data-who="p${b.id}" data-have="${esc(t.members.filter(i=>nh.has(i)).map(i=>last(P(i))).join("|"))}" data-miss="${esc(t.members.filter(i=>!nh.has(i)).map(i=>last(P(i))).join("|"))}" role="button" tabindex="0">${t.members.filter(i=>nh.has(i)).length} of ${t.members.length}</span></div>`:`<div class="mut">Not required.</div>`}
+    <button class="btn pri npick">Add receipts</button><input type="file" class="nfiles" ${FA} multiple hidden></div>
+   <div class="drop"><h2>Taxi</h2><div class="mut" style="font-size:.8rem;margin-bottom:.4rem">Pick the person first</div><button class="btn pri tpick">Add receipts</button></div>
+  </div>
+  <div class="mut" style="margin:-.3rem 0 .8rem;font-size:.85rem">Photos are named by last name, date and type. On a computer you can also drag files onto the Hotel box.</div>
 
   ${Object.keys(byP).length?`<div class="card"><h2>Filed receipts</h2>${t.members.filter(i=>byP[i]).map(i=>`<div class="who">${esc(P(i).name)}</div><div class="grid">${byP[i].map(r=>`<div><button class="thumb" data-r="${r.id}" style="width:100%"><img src="${U(r.img)}" alt="">${r.inferred?'<span class="tag">guessed by elimination</span>':""}</button><div class="cap">${esc(fname(t,r))}</div></div>`).join("")}</div>`).join("")}</div>`:""}`;
 }
