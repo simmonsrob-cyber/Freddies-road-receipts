@@ -5,8 +5,10 @@ let CODE="";try{CODE=localStorage.getItem("frr-code")||""}catch(e){}
 const U=p=>API+p+(CODE?(p.includes("?")?"&":"?")+"k="+encodeURIComponent(CODE):"");
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PAGE="V34",PI_NEEDS="V28";   // PI_NEEDS: oldest Pi version this page works with. Only raise it when a release changes the Pi.
-const HIST=[["V34","Page only","Hotel, Non-A and Taxi upload boxes sit side by side"],["V33","Page only","Stay window split into Hotel, Non Availability and Taxi, each with one Add receipts button. Non-A button removed from the hotel row"],["V32","Page only","Hotel name and date edited with a small pencil next to the hotel name"],["V31","Page only","Non-A button on each hotel row: pick the person, then upload or take photos"],["V30","Page only","Tap or hover the 6 of 8 number for a done / missing popup, trip overview with who is missing"],["V29","Page only","Upload progress and a who-was-it check shown on screen"],["V28","Pi update needed","Crop outline starts on the detected paper edges. CNA removed, taxis can attach to a hotel"],["V27","Page only","Shrink is automatic, receipt window layout, version bar"],["V26","Page only","Stays open in place. (The V26 Pi zip only changed the version number.)"],["V25","Pi update needed","PDF and Word uploads, pick the person for Taxi and CNA"],["V24","Pi update needed","Non Availability and archive changes"],["V23","Pi update needed","Dev tools, archived missions, Taxi and CNA holder"]];const vnum=v=>+(String(v||"").replace(/\D/g,"")||0);
+const PAGE="V36",PI_NEEDS="V36";   // PI_NEEDS: oldest Pi version this page works with. Only raise it when a release changes the Pi.
+const HIST=[["V36","Pi update needed","Shows how much storage is left on the Pi"],["V35","Page only","Receipt window: tap a name instead of typing, Re-scan and Delete moved to the top"],["V34","Page only","Hotel, Non-A and Taxi upload boxes sit side by side"],["V33","Page only","Stay window split into Hotel, Non Availability and Taxi, each with one Add receipts button. Non-A button removed from the hotel row"],["V32","Page only","Hotel name and date edited with a small pencil next to the hotel name"],["V31","Page only","Non-A button on each hotel row: pick the person, then upload or take photos"],["V30","Page only","Tap or hover the 6 of 8 number for a done / missing popup, trip overview with who is missing"],["V29","Page only","Upload progress and a who-was-it check shown on screen"],["V28","Pi update needed","Crop outline starts on the detected paper edges. CNA removed, taxis can attach to a hotel"],["V27","Page only","Shrink is automatic, receipt window layout, version bar"],["V26","Page only","Stays open in place. (The V26 Pi zip only changed the version number.)"],["V25","Pi update needed","PDF and Word uploads, pick the person for Taxi and CNA"],["V24","Pi update needed","Non Availability and archive changes"],["V23","Pi update needed","Dev tools, archived missions, Taxi and CNA holder"]];const GB=n=>n>=1e9?(n/1e9).toFixed(1)+" GB":Math.round(n/1e6)+" MB";
+const diskTxt=()=>{const d=S.disk;if(!d)return"";const low=d.free<1e9||d.free/d.total<.1;return ` &middot; <span class="${low?"lowdisk":""}">Storage ${GB(d.free)} free of ${GB(d.total)}${low?" &#9888; running low":""}</span>`};
+const vnum=v=>+(String(v||"").replace(/\D/g,"")||0);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 async function api(path,body,method){
@@ -68,7 +70,7 @@ function verBar(){
   if(!bar){bar=document.createElement("div");bar.id="vbar";document.querySelector("header.top").after(bar)}
   const pi=S.version||"",ok=pi&&vnum(pi)>=vnum(PI_NEEDS);
   bar.className="vbar "+(!pi?"unk":ok?"ok":"bad");
-  bar.innerHTML=!pi?`Page <b>${PAGE}</b> &middot; Pi version unknown`:ok?`Page <b>${PAGE}</b> &middot; Pi <b>${esc(pi)}</b> &middot; &#10003; no Pi update needed`:`Page <b>${PAGE}</b> &middot; Pi <b>${esc(pi)}</b> &middot; <b>Pi update needed</b> (this page needs Pi ${PI_NEEDS} or newer)`;
+  bar.innerHTML=!pi?`Page <b>${PAGE}</b> &middot; Pi version unknown`:ok?`Page <b>${PAGE}</b> &middot; Pi <b>${esc(pi)}</b> &middot; &#10003; no Pi update needed${diskTxt()}`:`Page <b>${PAGE}</b> &middot; Pi <b>${esc(pi)}</b> &middot; <b>Pi update needed</b> (this page needs Pi ${PI_NEEDS} or newer)`;
 }
 async function render(){popHide();
   const [,page,id]=(location.hash||"#/").split("/");
@@ -187,7 +189,7 @@ function devPage(){
   app.innerHTML=`<div class="card"><b>Dev tools</b> <span class="mut">page ${PAGE} &middot; server ${esc(S.version||"?")}</span></div>
   <details class="fold" open><summary>&#128193; Missions <span class="mut">${act.length}</span></summary>${act.map(t=>`<details class="fold sub"><summary>&#128193; ${esc(t.name)}</summary>${devFiles(t)}</details>`).join("")||'<div class="mut" style="margin-left:1rem">None.</div>'}</details>
   <details class="fold"><summary>&#128274; Archived <span class="mut">${arc.length}</span></summary>${arc.map(t=>`<div class="card"><div><b>${esc(t.name)}</b></div><div class="mut">Removed ${esc((t.archivedAt||"").slice(0,10))}</div><details class="fold sub"><summary>&#128193; Files</summary>${devFiles(t)}</details><div class="row" style="gap:.5rem;margin-top:.5rem"><button class="btn sm pri" data-restore="${t.id}">Restore</button><button class="btn sm danger" data-purge="${t.id}">Erase forever</button></div></div>`).join("")||'<div class="mut" style="margin-left:1rem">Nothing archived.</div>'}</details>
-  <details class="fold"><summary>&#9881; System</summary><div class="card"><div class="mut">Pi address: ${esc(API||location.origin)}</div><div class="mut">Server version: ${esc(S.version||"?")}</div><div class="mut">This page needs the Pi on ${PI_NEEDS} or newer.</div><div class="who" style="margin-top:.6rem">Which versions need a Pi update</div>${HIST.map(h=>`<div class="mut"><b>${h[0]}</b> &middot; ${h[1]==='Page only'?'page only, no Pi update':'<b>Pi update needed</b>'} &middot; ${esc(h[2])}</div>`).join("")}<button class="btn sm" id="signout">Forget the passcode on this phone</button></div></details>`;
+  <details class="fold"><summary>&#9881; System</summary><div class="card"><div class="mut">Pi address: ${esc(API||location.origin)}</div><div class="mut">Server version: ${esc(S.version||"?")}</div>${S.disk?`<div class="mut">Storage: ${GB(S.disk.free)} free of ${GB(S.disk.total)}. Receipts and photos use ${GB(S.disk.app)}.</div>`:""}<div class="mut">This page needs the Pi on ${PI_NEEDS} or newer.</div><div class="who" style="margin-top:.6rem">Which versions need a Pi update</div>${HIST.map(h=>`<div class="mut"><b>${h[0]}</b> &middot; ${h[1]==='Page only'?'page only, no Pi update':'<b>Pi update needed</b>'} &middot; ${esc(h[2])}</div>`).join("")}<button class="btn sm" id="signout">Forget the passcode on this phone</button></div></details>`;
   app.querySelectorAll("[data-vr]").forEach(bt=>bt.onclick=()=>viewer(findR(bt.dataset.vr)));
   app.querySelectorAll("[data-restore]").forEach(bt=>bt.onclick=async()=>{const r=await api("/api/trip/"+bt.dataset.restore+"/restore",{});if(!r.ok)return toast(r.error||"Could not restore.");toast("Mission restored");await refresh();devPage()});
   app.querySelectorAll("[data-purge]").forEach(bt=>bt.onclick=async()=>{const t=TRIP(bt.dataset.purge);
@@ -448,11 +450,12 @@ function viewer(r){
 }
 function cropModal(r){
   if(!r)return;
+  const tr=S.trips.find(t=>t.batches.some(b=>b.receipts.some(x=>x.id===r.id)));const mem=tr?tr.members:S.roster.map(p=>p.id);
   const L=$("#layer");L.innerHTML=`<div class="modal"><div class="sheet"><h2>Receipt</h2>
-  <div class="mut">Filed under (type to change):</div><input type="text" id="mvn" list="dl2" value="${esc(r.pid?P(r.pid).name:"")}">${dlist("dl2")}<div class="row" style="gap:.5rem"><button class="btn pri" id="mv" style="flex:1">Save name</button><button class="btn" id="cl" style="flex:1">Close</button></div>
+  <div class="row stk" style="gap:.5rem"><button class="btn pri" id="ap" style="flex:2">Re-scan with crop</button><button class="btn danger" id="rm" style="flex:1">Delete</button><button class="btn" id="cl" style="flex:1">Close</button></div>
+  <div class="mut" style="margin-top:.6rem">Filed under (tap a name to change):</div><div class="pchips">${mem.map(id=>`<button type="button" class="pchip pick ${r.pid===id?"sel":""}" data-mv="${id}">${r.pid===id?"&#10003; ":""}${esc(P(id).name)}</button>`).join("")}</div>
   <div class="cropbox" id="cb"><img src="${U("/img/"+r.id+"?orig=1")}" alt=""><svg><polygon id="pg" fill="rgba(76,141,255,.15)" stroke="#4c8dff" stroke-width="3"/></svg></div>
-  <div class="mut">To fix the crop, drag the four corners to the edges of the paper, then re-scan.</div><button class="btn" id="ap">Re-scan with this crop</button>
-  <button class="btn danger" id="rm">Delete this receipt</button></div></div>`;
+  <div class="mut">To fix the crop, drag the four corners to the edges of the paper, then tap Re-scan with crop at the top.</div></div></div>`;
   const cb=$("#cb"),img=$("img",cb);let pts=[[.02,.02],[.98,.02],[.98,.98],[.02,.98]],hs=[];
   const draw=()=>{const w=cb.clientWidth,h=cb.clientHeight;$("#pg").setAttribute("points",pts.map(p=>p[0]*w+","+p[1]*h).join(" "));hs.forEach((e,i)=>{e.style.left=pts[i][0]*w+"px";e.style.top=pts[i][1]*h+"px"})};
   pts.forEach((p,i)=>{const e=document.createElement("div");e.className="handle";cb.appendChild(e);hs.push(e);
@@ -461,7 +464,7 @@ function cropModal(r){
   api("/api/receipt/"+r.id+"/quad").then(j=>{if(j&&j.ok&&Array.isArray(j.quad)){pts=j.quad;draw()}});
   $("#cl").onclick=()=>L.innerHTML="";
   $("#rm").onclick=async()=>{await delReceipt(r,()=>{L.innerHTML="";render()})};
-  $("#mv").onclick=async()=>{const v=$("#mvn").value.trim();if(!v)return toast("Type a name first");const res=await api("/api/receipt/"+r.id+"/confirm",{name:v});if(!res.ok)return toast(res.error);L.innerHTML="";toast("Saved");await refresh();render()};
+  L.querySelectorAll("[data-mv]").forEach(el=>el.onclick=async()=>{const res=await api("/api/receipt/"+r.id+"/confirm",{person_id:+el.dataset.mv});if(!res.ok)return toast(res.error);L.innerHTML="";toast("Saved");await refresh();render()});
   $("#ap").onclick=async()=>{const res=await api("/api/receipt/"+r.id+"/crop",{points:pts});L.innerHTML="";toast(res.ok?"Re-scanning…":res.error);await refresh();render()};
 }
 {const v=document.getElementById("ver");if(v){const o=()=>go("#/dev");v.onclick=o;v.onkeydown=e=>{if(e.key==="Enter")o()}}}
