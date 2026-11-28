@@ -5,8 +5,8 @@ let CODE="";try{CODE=localStorage.getItem("frr-code")||""}catch(e){}
 const U=p=>API+p+(CODE?(p.includes("?")?"&":"?")+"k="+encodeURIComponent(CODE):"");
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PAGE="V45",PI_NEEDS="V45";   // PI_NEEDS: oldest Pi version this page works with. Only raise it when a release changes the Pi.
-const HIST=[["V45","Pi update needed","Receipt zoom works like a photo: pinch in on a spot, drag, double-tap. A wrong tap no longer teaches the matcher a bad name, and the review shows how close each guess was"],["V44","Page only","First try at zoom on receipts"],["V43","Page only","Receipt review shows all the text the scan read and lists every crew member to tap, not just the top guesses"],["V42","Page only","The main button now reads Add New hotel. Receipt window opens on the saved cropped view; an Edit crop button switches to the crop handles"],["V41","Pi update needed","A clearly read full name now links the receipt even when another person shares the first or last name"],["V40","Pi update needed","Names on a receipt are matched more reliably when the address shares a line with the guest name. Receipts waiting for review are re-checked after the update. The plane now prints a receipt out of its tail"],["V39","Pi update needed","Optional check-out date on a hotel stay, shown as a range with the number of nights"],["V38","Page only","Storage bar fills as space is used. Batch label removed from stays. Taxi picker starts with nobody checked"],["V37","Page only","Unchecking Non-A asks twice, then removes its receipts. Storage left shown as a bar on the green version bar"],["V36","Pi update needed","Shows how much storage is left on the Pi"],["V35","Page only","Receipt window: tap a name instead of typing, Re-scan and Delete moved to the top"],["V34","Page only","Hotel, Non-A and Taxi upload boxes sit side by side"],["V33","Page only","Stay window split into Hotel, Non Availability and Taxi, each with one Add receipts button. Non-A button removed from the hotel row"],["V32","Page only","Hotel name and date edited with a small pencil next to the hotel name"],["V31","Page only","Non-A button on each hotel row: pick the person, then upload or take photos"],["V30","Page only","Tap or hover the 6 of 8 number for a done / missing popup, trip overview with who is missing"],["V29","Page only","Upload progress and a who-was-it check shown on screen"],["V28","Pi update needed","Crop outline starts on the detected paper edges. CNA removed, taxis can attach to a hotel"],["V27","Page only","Shrink is automatic, receipt window layout, version bar"],["V26","Page only","Stays open in place. (The V26 Pi zip only changed the version number.)"],["V25","Pi update needed","PDF and Word uploads, pick the person for Taxi and CNA"],["V24","Pi update needed","Non Availability and archive changes"],["V23","Pi update needed","Dev tools, archived missions, Taxi and CNA holder"]];const GB=n=>n>=1e9?(n/1e9).toFixed(1)+" GB":Math.round(n/1e6)+" MB";
+const PAGE="V46",PI_NEEDS="V46";   // PI_NEEDS: oldest Pi version this page works with. Only raise it when a release changes the Pi.
+const HIST=[["V46","Pi update needed","Rename a mission with the Rename button. Missing-receipt warnings are gone; counts are plain numbers now"],["V45","Pi update needed","Receipt zoom works like a photo: pinch in on a spot, drag, double-tap. A wrong tap no longer teaches the matcher a bad name, and the review shows how close each guess was"],["V44","Page only","First try at zoom on receipts"],["V43","Page only","Receipt review shows all the text the scan read and lists every crew member to tap, not just the top guesses"],["V42","Page only","The main button now reads Add New hotel. Receipt window opens on the saved cropped view; an Edit crop button switches to the crop handles"],["V41","Pi update needed","A clearly read full name now links the receipt even when another person shares the first or last name"],["V40","Pi update needed","Names on a receipt are matched more reliably when the address shares a line with the guest name. Receipts waiting for review are re-checked after the update. The plane now prints a receipt out of its tail"],["V39","Pi update needed","Optional check-out date on a hotel stay, shown as a range with the number of nights"],["V38","Page only","Storage bar fills as space is used. Batch label removed from stays. Taxi picker starts with nobody checked"],["V37","Page only","Unchecking Non-A asks twice, then removes its receipts. Storage left shown as a bar on the green version bar"],["V36","Pi update needed","Shows how much storage is left on the Pi"],["V35","Page only","Receipt window: tap a name instead of typing, Re-scan and Delete moved to the top"],["V34","Page only","Hotel, Non-A and Taxi upload boxes sit side by side"],["V33","Page only","Stay window split into Hotel, Non Availability and Taxi, each with one Add receipts button. Non-A button removed from the hotel row"],["V32","Page only","Hotel name and date edited with a small pencil next to the hotel name"],["V31","Page only","Non-A button on each hotel row: pick the person, then upload or take photos"],["V30","Page only","Tap or hover the 6 of 8 number for a done / missing popup, trip overview with who is missing"],["V29","Page only","Upload progress and a who-was-it check shown on screen"],["V28","Pi update needed","Crop outline starts on the detected paper edges. CNA removed, taxis can attach to a hotel"],["V27","Page only","Shrink is automatic, receipt window layout, version bar"],["V26","Page only","Stays open in place. (The V26 Pi zip only changed the version number.)"],["V25","Pi update needed","PDF and Word uploads, pick the person for Taxi and CNA"],["V24","Pi update needed","Non Availability and archive changes"],["V23","Pi update needed","Dev tools, archived missions, Taxi and CNA holder"]];const GB=n=>n>=1e9?(n/1e9).toFixed(1)+" GB":Math.round(n/1e6)+" MB";
 const diskBar=()=>{const d=S.disk;if(!d||!d.total)return"";const used=Math.max(0,Math.min(100,Math.round(100*(d.total-d.free)/d.total))),low=d.free<1e9||d.free/d.total<.1;return `<div class="dbar${low?" low":""}"><i style="width:${used}%"></i></div><div class="dtxt">Storage: ${GB(d.free)} free of ${GB(d.total)} (${used}% used)${low?" &#9888; running low":""}</div>`};
 const diskTxt=()=>{const d=S.disk;if(!d)return"";const low=d.free<1e9||d.free/d.total<.1;return ` &middot; <span class="${low?"lowdisk":""}">Storage ${GB(d.free)} free of ${GB(d.total)}${low?" &#9888; running low":""}</span>`};
 const vnum=v=>+(String(v||"").replace(/\D/g,"")||0);
@@ -48,7 +48,7 @@ const live=t=>t.batches.filter(b=>b.receipts.length&&b.kind!=="extras");
 const hotels=t=>t.batches.filter(b=>b.kind!=="extras");
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 function report(t){return t.members.map(id=>({p:P(id),miss:live(t).filter(b=>missing(t,b).includes(id))})).sort((a,b)=>b.miss.length-a.miss.length)}
-function stats(t){let miss=0,bats=0;live(t).forEach(b=>{bats++;miss+=missing(t,b).length});return{miss,bats,q:queue(t).length}}
+function stats(t){let miss=0,bats=0;live(t).forEach(b=>{bats++;miss+=missing(t,b).length});return{miss,bats,q:queue(t).length,rc:t.batches.reduce((a,b)=>a+b.receipts.length,0)}}
 const kb=n=>n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
 function fname(t,r){
   const who=r.pid?last(P(r.pid)):"Unsorted";
@@ -99,7 +99,7 @@ function datesTxt(t){
 }
 function mcard(t){
   const st=stats(t);
-  const pill=!st.bats?'<span class="pill warn">No receipts yet</span>':st.miss?`<span class="pill bad">${st.miss} missing</span>`:'<span class="pill ok">Complete</span>';
+  const pill=`<span class="pill">${st.rc} receipt${st.rc===1?"":"s"}</span>`;
   return `<a class="mcard" href="#/trip/${t.id}"><div class="row sp"><b>${esc(t.name)}</b>${pill}</div>
   <div class="mut">${datesTxt(t)?datesTxt(t)+" &middot; ":""}${t.members.length} people &middot; ${hotels(t).length} hotel${hotels(t).length===1?"":"s"}${st.q?` &middot; <span style="color:var(--warn);font-weight:700">${st.q} to review</span>`:""}</div></a>`;
 }
@@ -175,13 +175,13 @@ function stayCard(t,b){
   const m=missing(t,b),n=t.members.length-m.length,full=t.members.length>0&&!m.length,empty=!b.receipts.length;
   const pc=t.members.length?Math.round(100*n/t.members.length):0;
   const have=present(b);
-  const pill=empty?'<span class="pill warn">No receipts yet</span>':`<span class="pill tap ${full?"ok":"bad"}" data-who="s${b.id}" data-have="${esc(t.members.filter(i=>have.has(i)).map(i=>last(P(i))).join("|"))}" data-miss="${esc(t.members.filter(i=>!have.has(i)).map(i=>last(P(i))).join("|"))}" role="button" tabindex="0">${n} of ${t.members.length}${full?" &#10003;":""}</span>`;
+  const pill=empty?'<span class="pill">No receipts yet</span>':`<span class="pill tap" data-who="s${b.id}" data-have="${esc(t.members.filter(i=>have.has(i)).map(i=>last(P(i))).join("|"))}" data-miss="${esc(t.members.filter(i=>!have.has(i)).map(i=>last(P(i))).join("|"))}" role="button" tabindex="0">${n} of ${t.members.length}${full?" &#10003;":""}</span>`;
   const tagSet=g=>new Set(b.receipts.filter(r=>(r.status==="matched"||r.status==="confirmed")&&r.pid&&r.tag===g).map(r=>r.pid));
   const nS=tagSet(NONA),reqN=b.nonaRequired||b.receipts.some(r=>r.tag===NONA),tS=tagSet("Taxi"),nOk=t.members.length>0&&t.members.every(i=>nS.has(i));
-  const subN=reqN?`<div class="sub"><span><b>Non Availability</b></span><span class="pill tap ${nOk?"ok":"bad"}" data-who="m${b.id}" data-have="${esc(t.members.filter(i=>nS.has(i)).map(i=>last(P(i))).join("|"))}" data-miss="${esc(t.members.filter(i=>!nS.has(i)).map(i=>last(P(i))).join("|"))}" role="button" tabindex="0">${t.members.filter(i=>nS.has(i)).length} of ${t.members.length}</span></div>`:"";
+  const subN=reqN?`<div class="sub"><span><b>Non Availability</b></span><span class="pill tap" data-who="m${b.id}" data-have="${esc(t.members.filter(i=>nS.has(i)).map(i=>last(P(i))).join("|"))}" data-miss="${esc(t.members.filter(i=>!nS.has(i)).map(i=>last(P(i))).join("|"))}" role="button" tabindex="0">${t.members.filter(i=>nS.has(i)).length} of ${t.members.length}</span></div>`:"";
   const subT=tS.size?`<div class="sub"><span><b>Taxi</b> <span class="mut">${t.members.filter(i=>tS.has(i)).map(i=>esc(last(P(i)))).join(", ")}</span></span><span class="pill">${tS.size} filed</span></div>`:"";
   const people=t.members.map(id=>`<span class="pchip ${have.has(id)?"y":"n"}">${have.has(id)?"&#10003;":"&#10007;"} ${esc(last(P(id)))}</span>`).join("");
-  return `<div class="staywrap"><details class="stay ${full?"done":""}" data-sid="${b.id}"><summary><div class="row sp"><div><b>${esc(hotel(b)||b.label)}</b> <button type="button" class="edbtn" data-ed="${b.id}" title="Edit hotel name and date" aria-label="Edit hotel name and date">&#9998;</button><div class="mut">${esc(dateTxt(b)||"No date yet")}</div></div>${pill}</div><div class="prog"><i style="width:${pc}%;background:${full?"var(--ok)":"var(--warn)"}"></i></div></summary>
+  return `<div class="staywrap"><details class="stay ${full?"done":""}" data-sid="${b.id}"><summary><div class="row sp"><div><b>${esc(hotel(b)||b.label)}</b> <button type="button" class="edbtn" data-ed="${b.id}" title="Edit hotel name and date" aria-label="Edit hotel name and date">&#9998;</button><div class="mut">${esc(dateTxt(b)||"No date yet")}</div></div>${pill}</div><div class="prog"><i style="width:${pc}%;background:var(--ok)"></i></div></summary>
   <div class="spanel" data-b="${b.id}"></div>${empty?`<div class="row" style="gap:.5rem"><button class="btn sm danger" data-delstay="${b.id}">Remove this empty stay</button></div>`:""}</details>${subN}${subT}</div>`;
 }
 function devFiles(t){
@@ -224,14 +224,13 @@ function tripPage(t){
   const lv=live(t);
   const OPT=["Taxi"];
   const catSet=g=>new Set(t.batches.flatMap(b=>b.receipts.filter(r=>(r.status==="matched"||r.status==="confirmed")&&r.pid&&r.tag===g).map(r=>r.pid)));
-  const catBox=g=>{const h=catSet(g),n=t.members.filter(id=>h.has(id)).length,op=OPT.includes(g),ok=n===t.members.length&&n>0;return `<button class="catbox" data-cat="${esc(g)}"><span><b>${esc(TL(g))}</b>${op?' <span class="mut">(optional)</span>':""}</span><span class="pill ${op?"":(ok?"ok":"bad")}">${op?n+" filed":n+" of "+t.members.length}</span></button>`};
+  const catBox=g=>{const h=catSet(g),n=t.members.filter(id=>h.has(id)).length,op=OPT.includes(g),ok=n===t.members.length&&n>0;return `<button class="catbox" data-cat="${esc(g)}"><span><b>${esc(TL(g))}</b>${op?' <span class="mut">(optional)</span>':""}</span><span class="pill">${op?n+" filed":n+" of "+t.members.length}</span></button>`};
   const need=lv.length*t.members.length,got=need-st.miss,pct=need?Math.round(100*got/need):0;
   const who=report(t).filter(x=>x.miss.length),lbl=b=>hotel(b)||b.label;
-  const overview=need?`<div class="row sp" style="margin-bottom:.3rem"><span><b>${got} of ${need}</b> hotel receipts filed</span><span class="mut">${pct}%</span></div><div class="prog"><i style="width:${pct}%;background:${st.miss?"var(--warn)":"var(--ok)"}"></i></div>
-  <div style="margin:.5rem 0 .6rem">${who.length?`<div class="mut" style="margin-bottom:.25rem">Still missing (tap a name for the hotels):</div><div class="pchips">${who.map(x=>`<span class="pchip n tap" data-who="w${x.p.id}" data-miss="${esc(x.miss.map(lbl).join("|"))}" data-have="${esc(lv.filter(b=>!x.miss.includes(b)).map(lbl).join("|"))}" role="button" tabindex="0">${esc(last(x.p))} &middot; ${x.miss.length}</span>`).join("")}</div>`:`<span class="pill ok">Everyone has every hotel receipt &#10003;</span>`}</div>`:"";
-  const grid=lv.length>1?`<details class="card"><summary><b>Full grid (everyone, every stay)</b></summary><div style="overflow-x:auto;margin-top:.5rem"><table class="mx"><tr><th>Person</th>${lv.map(b=>`<th>${esc(hotel(b))}<br>${esc(dateTxt(b))}</th>`).join("")}</tr>${report(t).map(x=>`<tr><td>${esc(x.p.name)}</td>${lv.map(b=>{const m=missing(t,b).includes(x.p.id);return `<td class="${m?"n":"y"}">${m?"MISSING":"&#10003;"}</td>`}).join("")}</tr>`).join("")}</table></div><div class="mut" style="margin-top:.4rem">Counts hotel receipts only.</div></details>`:"";
-  app.innerHTML=`<div class="card"><div class="row sp"><div><b>${stays.length} stay${stays.length===1?"":"s"}</b> &middot; ${complete} complete</div><span class="pill ${t.status==="sent"?"ok":"warn"}">${t.status==="sent"?"Sent":"Open"}</span></div>
-  <div class="mut" style="margin:.2rem 0 .5rem">${st.miss?`<span class="miss">${st.miss} receipt${st.miss===1?"":"s"} still missing</span>`:(stays.length?"Nobody is missing anything":"No stays yet")}${datesTxt(t)?" &middot; "+datesTxt(t):""} &middot; ${t.members.length} people</div>
+  const overview=lv.length?`<div class="mut" style="margin-bottom:.5rem">${st.rc} receipt${st.rc===1?"":"s"} filed</div>`:"";
+  const grid=lv.length>1?`<details class="card"><summary><b>Full grid (everyone, every stay)</b></summary><div style="overflow-x:auto;margin-top:.5rem"><table class="mx"><tr><th>Person</th>${lv.map(b=>`<th>${esc(hotel(b))}<br>${esc(dateTxt(b))}</th>`).join("")}</tr>${report(t).map(x=>`<tr><td>${esc(x.p.name)}</td>${lv.map(b=>{const m=missing(t,b).includes(x.p.id);return `<td class="y">${m?"&ndash;":"&#10003;"}</td>`}).join("")}</tr>`).join("")}</table></div><div class="mut" style="margin-top:.4rem">Counts hotel receipts only.</div></details>`:"";
+  app.innerHTML=`<div class="card"><div class="row sp"><div><b>${stays.length} stay${stays.length===1?"":"s"}</b> <button type="button" class="edbtn" id="rn" title="Rename mission" aria-label="Rename mission">&#9998; Rename</button></div><span class="pill ${t.status==="sent"?"ok":"warn"}">${t.status==="sent"?"Sent":"Open"}</span></div>
+  <div class="mut" style="margin:.2rem 0 .5rem">${stays.length?"":"No stays yet &middot; "}${datesTxt(t)?datesTxt(t)+" &middot; ":""}${t.members.length} people</div>
   ${overview}
   <div class="row" style="gap:.5rem;flex-wrap:wrap"><a class="btn sm" href="#/review/${t.id}">Not sure whose ${q?`<span class="pill warn">${q}</span>`:""}</a><a class="btn sm" href="#/ac/${t.id}" style="background:#0b6b3a;border-color:#0b6b3a;color:#fff">AC Review</a></div></div>
   <h2 style="margin:.9rem 0 .4rem">Hotel stays</h2>
@@ -243,6 +242,7 @@ function tripPage(t){
   ${t.status==="sent"?'<button class="btn" id="reopen">Reopen mission</button>':""}
   <div style="height:1rem"></div><button class="btn danger" id="delmission">Remove this mission</button>`;
   const saveDates=async()=>{const r=await api("/api/trip/"+t.id+"/dates",{startDate:$("#sd").value,endDate:$("#ed").value});if(!r.ok){toast(r.error||"Could not save dates.");return}await refresh();toast("Dates saved")};
+  $("#rn").onclick=async()=>{const n=prompt("Mission name",t.name);if(n===null)return;const v=n.trim();if(!v)return toast("The name cannot be empty.");const r=await api("/api/trip/"+t.id+"/name",{name:v});if(!r.ok)return toast(r.error||"Could not rename.");await refresh();render();toast("Renamed")};
   $("#sd").onchange=saveDates;$("#ed").onchange=saveDates;
   $("#delmission").onclick=async()=>{
     const n=t.batches.reduce((a,b)=>a+b.receipts.length,0);
@@ -287,7 +287,7 @@ let popFor=null;
 function popShow(el){
   let p=document.getElementById("pop");if(!p){p=document.createElement("div");p.id="pop";document.body.appendChild(p)}
   const li=v=>v?v.split("|").map(n=>`<div>${esc(n)}</div>`).join(""):'<div class="mut">nobody</div>';
-  p.innerHTML=`<div class="pcol miss"><b>&#10007; Missing</b>${li(el.dataset.miss)}</div><div class="pcol have"><b>&#10003; Done</b>${li(el.dataset.have)}</div>`;
+  p.innerHTML=`<div class="pcol"><b>Not yet</b>${li(el.dataset.miss)}</div><div class="pcol have"><b>&#10003; Done</b>${li(el.dataset.have)}</div>`;
   p.hidden=false;popFor=el;
   const r=el.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
   let x=Math.min(Math.max(8,r.right-w),innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);
@@ -303,7 +303,7 @@ function bindWho(root){root.querySelectorAll("[data-who]").forEach(p=>{
 function stayPanel(t,b){
   const aw=b.receipts.filter(r=>r.status==="needs_review").length,pr=b.receipts.filter(r=>r.status==="processing").length;
   const byP={};b.receipts.filter(r=>(r.status==="matched"||r.status==="confirmed")&&r.pid).forEach(r=>(byP[r.pid]??=[]).push(r));
-  const nh=new Set(b.receipts.filter(r=>(r.status==="matched"||r.status==="confirmed")&&r.pid&&r.tag===NONA).map(r=>r.pid)),anyN=b.receipts.some(r=>r.tag===NONA),req=b.nonaRequired||anyN;
+  const nh=new Set(b.receipts.filter(r=>(r.status==="matched"||r.status==="confirmed")&&r.pid&&r.tag===NONA).map(r=>r.pid)),anyN=b.receipts.some(r=>r.tag===NONA),req=true;
   return `${aw?`<div class="card"><a class="lnk" href="#/review/${t.id}">${aw} receipt${aw>1?"s":""} to review</a></div>`:""}
   ${pr?`<div class="card">Reading ${pr} receipt${pr>1?"s":""}… this page updates by itself.</div>`:""}
   <button class="btn pri sret">Save and return</button>
@@ -313,8 +313,6 @@ function stayPanel(t,b){
     <button class="btn pri pick">Add receipts</button>
     <div class="prog-box"></div></div>
    <div class="drop"><h2>Non-A</h2>
-    <label class="row" style="gap:.4rem;justify-content:center;min-height:36px"><input type="checkbox" class="nreq" ${req?"checked":""}> <span>Required</span></label>
-    ${req?`<div class="row" style="justify-content:center"><span class="pill tap ${t.members.length-t.members.filter(i=>nh.has(i)).length?"bad":"ok"}" data-who="p${b.id}" data-have="${esc(t.members.filter(i=>nh.has(i)).map(i=>last(P(i))).join("|"))}" data-miss="${esc(t.members.filter(i=>!nh.has(i)).map(i=>last(P(i))).join("|"))}" role="button" tabindex="0">${t.members.filter(i=>nh.has(i)).length} of ${t.members.length}</span></div>`:`<div class="mut">Not required.</div>`}
     <button class="btn pri npick">Add receipts</button><input type="file" class="nfiles" ${FA} multiple hidden></div>
    <div class="drop"><h2>Taxi</h2><div class="mut" style="font-size:.8rem;margin-bottom:.4rem">Pick the person first</div><button class="btn pri tpick">Add receipts</button></div>
   </div>
@@ -329,15 +327,6 @@ function fillStay(box){
   const fromInput=e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)upload(b,fs,HOTEL)};
   q(".pick").onclick=()=>q(".files").click();q(".tpick").onclick=()=>personUpload(t,b,"Taxi");
   q(".files").onchange=fromInput;
-  q(".nreq").onchange=async e=>{
-    if(e.target.checked){const r=await api("/api/batch/"+b.id+"/nona",{required:true});if(!r.ok){e.target.checked=false;return toast(r.error||"Could not save. The Pi may need the latest update.")}await refresh();return fillStay(box)}
-    e.target.checked=true;
-    const nr=b.receipts.filter(x=>x.tag===NONA);
-    if(!confirm("Turn off Non Availability for this stay. Are you sure?"))return;
-    if(nr.length&&!confirm("This will permanently delete the "+nr.length+" Non Availability receipt"+(nr.length>1?"s":"")+" already filed for this stay, photos and scans included. This cannot be undone. Are you sure?"))return;
-    for(const x of nr){const d=await api("/api/receipt/"+x.id+"/delete",{});if(!d.ok)return toast(d.error||"Could not delete a receipt.")}
-    const r=await api("/api/batch/"+b.id+"/nona",{required:false});if(!r.ok)return toast(r.error||"Could not save.");
-    await refresh();toast(nr.length?"Non Availability turned off and its receipts removed":"Non Availability turned off");fillStay(box)};
   q(".npick").onclick=()=>q(".nfiles").click();q(".nfiles").onchange=e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)upload(b,fs,NONA)};
   const dz=q(".drop");
   ["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("over")}));
@@ -429,13 +418,11 @@ function reviewPage(t){
 }
 function acPage(t){
   setHead("Aircraft Commander Review","#/trip/"+t.id);
-  const rep=report(t),bad=rep.filter(x=>x.miss.length),ok=rep.filter(x=>!x.miss.length),q=queue(t).length;
+  const inc=t.members.filter(id=>t.batches.some(b=>b.receipts.some(r=>r.pid===id))),q=queue(t).length;
   app.innerHTML=`${q?`<div class="card" style="background:var(--warnbg)"><b>${q} receipt${q>1?"s":""} still not sure whose.</b> <a class="lnk" href="#/review/${t.id}">Review them first</a></div>`:""}
-  <div class="card"><h2>Missing receipts</h2>${bad.length?bad.map(x=>`<p class="miss" style="margin:.4rem 0">${esc(last(x.p))} is missing receipts at ${x.miss.map(b=>esc(bLabel(b))).join(" and ")}.</p>`).join(""):`<span class="pill ok">Nobody is missing anything</span>`}</div>
-  <div class="card"><h2>Complete</h2>${ok.map(x=>`<span class="pill ok" style="margin:.15rem">${esc(x.p.name)}</span>`).join(" ")||'<span class="mut">No one yet</span>'}</div>
+  <div class="card"><h2>Included in the email</h2>${inc.map(id=>`<span class="pill ok" style="margin:.15rem">${esc(P(id).name)}</span>`).join(" ")||'<span class="mut">No receipts yet</span>'}</div>
   <a class="btn" href="#/trip/${t.id}">Back to mission</a><button class="btn pri" id="send">Build and send</button><div id="out"></div>`;
   $("#send").onclick=async()=>{
-    if(bad.length&&!confirm(bad.length+" "+(bad.length>1?"people are":"person is")+" missing receipts. Send anyway?"))return;
     const out=$("#out");out.innerHTML=`<div class="card"><div>Building the PDFs and zip, then emailing… this can take a minute on the Pi.</div><div class="prog"><i style="width:60%"></i></div></div>`;
     busy++;const r=await api("/api/trip/"+t.id+"/ac-send",{});busy--;
     if(r.mb===undefined){out.innerHTML=`<div class="err">${esc(r.error||"Something went wrong.")}</div>`;return}
