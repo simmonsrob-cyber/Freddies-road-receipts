@@ -5,8 +5,8 @@ let CODE="";try{CODE=localStorage.getItem("frr-code")||""}catch(e){}
 const U=p=>API+p+(CODE?(p.includes("?")?"&":"?")+"k="+encodeURIComponent(CODE):"");
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PAGE="V44",PI_NEEDS="V41";   // PI_NEEDS: oldest Pi version this page works with. Only raise it when a release changes the Pi.
-const HIST=[["V44","Page only","Receipts can be zoomed with a pinch, double-tap or the + and - buttons, and swiped to move around on a phone"],["V43","Page only","Receipt review shows all the text the scan read and lists every crew member to tap, not just the top guesses"],["V42","Page only","The main button now reads Add New hotel. Receipt window opens on the saved cropped view; an Edit crop button switches to the crop handles"],["V41","Pi update needed","A clearly read full name now links the receipt even when another person shares the first or last name"],["V40","Pi update needed","Names on a receipt are matched more reliably when the address shares a line with the guest name. Receipts waiting for review are re-checked after the update. The plane now prints a receipt out of its tail"],["V39","Pi update needed","Optional check-out date on a hotel stay, shown as a range with the number of nights"],["V38","Page only","Storage bar fills as space is used. Batch label removed from stays. Taxi picker starts with nobody checked"],["V37","Page only","Unchecking Non-A asks twice, then removes its receipts. Storage left shown as a bar on the green version bar"],["V36","Pi update needed","Shows how much storage is left on the Pi"],["V35","Page only","Receipt window: tap a name instead of typing, Re-scan and Delete moved to the top"],["V34","Page only","Hotel, Non-A and Taxi upload boxes sit side by side"],["V33","Page only","Stay window split into Hotel, Non Availability and Taxi, each with one Add receipts button. Non-A button removed from the hotel row"],["V32","Page only","Hotel name and date edited with a small pencil next to the hotel name"],["V31","Page only","Non-A button on each hotel row: pick the person, then upload or take photos"],["V30","Page only","Tap or hover the 6 of 8 number for a done / missing popup, trip overview with who is missing"],["V29","Page only","Upload progress and a who-was-it check shown on screen"],["V28","Pi update needed","Crop outline starts on the detected paper edges. CNA removed, taxis can attach to a hotel"],["V27","Page only","Shrink is automatic, receipt window layout, version bar"],["V26","Page only","Stays open in place. (The V26 Pi zip only changed the version number.)"],["V25","Pi update needed","PDF and Word uploads, pick the person for Taxi and CNA"],["V24","Pi update needed","Non Availability and archive changes"],["V23","Pi update needed","Dev tools, archived missions, Taxi and CNA holder"]];const GB=n=>n>=1e9?(n/1e9).toFixed(1)+" GB":Math.round(n/1e6)+" MB";
+const PAGE="V45",PI_NEEDS="V45";   // PI_NEEDS: oldest Pi version this page works with. Only raise it when a release changes the Pi.
+const HIST=[["V45","Pi update needed","Receipt zoom works like a photo: pinch in on a spot, drag, double-tap. A wrong tap no longer teaches the matcher a bad name, and the review shows how close each guess was"],["V44","Page only","First try at zoom on receipts"],["V43","Page only","Receipt review shows all the text the scan read and lists every crew member to tap, not just the top guesses"],["V42","Page only","The main button now reads Add New hotel. Receipt window opens on the saved cropped view; an Edit crop button switches to the crop handles"],["V41","Pi update needed","A clearly read full name now links the receipt even when another person shares the first or last name"],["V40","Pi update needed","Names on a receipt are matched more reliably when the address shares a line with the guest name. Receipts waiting for review are re-checked after the update. The plane now prints a receipt out of its tail"],["V39","Pi update needed","Optional check-out date on a hotel stay, shown as a range with the number of nights"],["V38","Page only","Storage bar fills as space is used. Batch label removed from stays. Taxi picker starts with nobody checked"],["V37","Page only","Unchecking Non-A asks twice, then removes its receipts. Storage left shown as a bar on the green version bar"],["V36","Pi update needed","Shows how much storage is left on the Pi"],["V35","Page only","Receipt window: tap a name instead of typing, Re-scan and Delete moved to the top"],["V34","Page only","Hotel, Non-A and Taxi upload boxes sit side by side"],["V33","Page only","Stay window split into Hotel, Non Availability and Taxi, each with one Add receipts button. Non-A button removed from the hotel row"],["V32","Page only","Hotel name and date edited with a small pencil next to the hotel name"],["V31","Page only","Non-A button on each hotel row: pick the person, then upload or take photos"],["V30","Page only","Tap or hover the 6 of 8 number for a done / missing popup, trip overview with who is missing"],["V29","Page only","Upload progress and a who-was-it check shown on screen"],["V28","Pi update needed","Crop outline starts on the detected paper edges. CNA removed, taxis can attach to a hotel"],["V27","Page only","Shrink is automatic, receipt window layout, version bar"],["V26","Page only","Stays open in place. (The V26 Pi zip only changed the version number.)"],["V25","Pi update needed","PDF and Word uploads, pick the person for Taxi and CNA"],["V24","Pi update needed","Non Availability and archive changes"],["V23","Pi update needed","Dev tools, archived missions, Taxi and CNA holder"]];const GB=n=>n>=1e9?(n/1e9).toFixed(1)+" GB":Math.round(n/1e6)+" MB";
 const diskBar=()=>{const d=S.disk;if(!d||!d.total)return"";const used=Math.max(0,Math.min(100,Math.round(100*(d.total-d.free)/d.total))),low=d.free<1e9||d.free/d.total<.1;return `<div class="dbar${low?" low":""}"><i style="width:${used}%"></i></div><div class="dtxt">Storage: ${GB(d.free)} free of ${GB(d.total)} (${used}% used)${low?" &#9888; running low":""}</div>`};
 const diskTxt=()=>{const d=S.disk;if(!d)return"";const low=d.free<1e9||d.free/d.total<.1;return ` &middot; <span class="${low?"lowdisk":""}">Storage ${GB(d.free)} free of ${GB(d.total)}${low?" &#9888; running low":""}</span>`};
 const vnum=v=>+(String(v||"").replace(/\D/g,"")||0);
@@ -448,25 +448,40 @@ function acPage(t){
     await refresh();
   };
 }
-function pinch(el,get,set){let d0=0,z0=1;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-  el.addEventListener("touchstart",e=>{if(e.touches.length===2){d0=dist(e.touches);z0=get()}},{passive:true});
-  el.addEventListener("touchmove",e=>{if(e.touches.length===2&&d0){e.preventDefault();set(z0*dist(e.touches)/d0)}},{passive:false});
-  el.addEventListener("touchend",e=>{if(e.touches.length<2)d0=0},{passive:true})}
+function zoomPan(box,img,o={}){
+  let s=1,x=0,y=0,on=true,t0=null,last=0;const MAX=6;
+  const W=()=>box.clientWidth,H=()=>box.clientHeight,iw=()=>img.offsetWidth,ih=()=>img.offsetHeight;
+  const clamp=()=>{const ax=(a,b,c)=>b*s<=a?(a-b*s)/2:Math.min(0,Math.max(a-b*s,c));x=ax(W(),iw(),x);y=ax(H(),ih(),y)};
+  const apply=()=>{clamp();img.style.transform=`translate(${x}px,${y}px) scale(${s})`;box.style.touchAction=(s>1||!o.pageScroll)?"none":"pan-y"};
+  const zoomAt=(ns,cx,cy)=>{ns=Math.min(MAX,Math.max(1,ns));const px=(cx-x)/s,py=(cy-y)/s;s=ns;x=cx-px*s;y=cy-py*s;if(s===1&&o.pageScroll){x=0;y=0}apply()};
+  const pt=(e,i)=>{const r=box.getBoundingClientRect();return[e.touches[i].clientX-r.left,e.touches[i].clientY-r.top]};
+  img.style.transformOrigin="0 0";img.style.touchAction="none";img.draggable=false;
+  box.addEventListener("touchstart",e=>{if(!on)return;
+    if(e.touches.length===2){const a=pt(e,0),b=pt(e,1);t0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s,px:((a[0]+b[0])/2-x)/s,py:((a[1]+b[1])/2-y)/s}}
+    else if(e.touches.length===1){const a=pt(e,0);t0={pan:true,ax:a[0],ay:a[1],x,y};
+      const n=Date.now();if(n-last<300){zoomAt(s>1.2?1:2.5,a[0],a[1]);t0=null;e.preventDefault()}last=n}},{passive:false});
+  box.addEventListener("touchmove",e=>{if(!on||!t0)return;
+    if(e.touches.length===2&&t0.d){e.preventDefault();const a=pt(e,0),b=pt(e,1),d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+      s=Math.min(MAX,Math.max(1,t0.s*d/t0.d));const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;x=mx-t0.px*s;y=my-t0.py*s;apply()}
+    else if(e.touches.length===1&&t0.pan&&(s>1||!o.pageScroll)){e.preventDefault();const a=pt(e,0);x=t0.x+a[0]-t0.ax;y=t0.y+a[1]-t0.ay;apply()}},{passive:false});
+  box.addEventListener("touchend",e=>{if(e.touches.length===1){const a=pt(e,0);t0={pan:true,ax:a[0],ay:a[1],x,y}}else if(!e.touches.length)t0=null},{passive:true});
+  box.addEventListener("wheel",e=>{if(!on)return;e.preventDefault();const r=box.getBoundingClientRect();zoomAt(s*(e.deltaY<0?1.2:1/1.2),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+  let md=null;box.addEventListener("mousedown",e=>{if(on&&s>1)md=[e.clientX,e.clientY,x,y]});
+  window.addEventListener("mousemove",e=>{if(md){x=md[2]+e.clientX-md[0];y=md[3]+e.clientY-md[1];apply()}});
+  window.addEventListener("mouseup",()=>{md=null});
+  box.addEventListener("dblclick",e=>{if(!on)return;const r=box.getBoundingClientRect();zoomAt(s>1.2?1:2.5,e.clientX-r.left,e.clientY-r.top)});
+  return{by:f=>zoomAt(s*f,W()/2,H()/2),reset:()=>{s=1;x=0;y=0;apply()},enable:v=>{on=v;if(!v){s=1;x=0;y=0;img.style.transform="";box.style.touchAction=""}else apply()},fit:()=>{apply()}}}
 function viewer(r){
   if(!r)return;
   const L=$("#layer");let z=1,orig=false;
   L.innerHTML=`<div class="modal" style="align-items:stretch"><div class="viewer"><div class="vbar"><button class="btn sm" id="vzm">&minus;</button><button class="btn sm" id="vzp">+</button><button class="btn sm" id="vzf">Fit</button><button class="btn sm" id="vzo">Original</button><button class="btn sm" id="vcr">Fix crop</button><button class="btn sm pri" id="vcl">Close</button></div>
-  <div class="vbox" id="vb"><img id="vi" src="${U("/img/"+r.id)}" alt=""></div><div class="mut" style="color:#ccc;text-align:center;font-size:.75rem;padding:.3rem">Use + and &minus;, or double-tap the photo. Drag to move around.</div></div></div>`;
+  <div class="vbox" id="vb"><img id="vi" src="${U("/img/"+r.id)}" alt=""></div><div class="mut" style="color:#ccc;text-align:center;font-size:.75rem;padding:.3rem">Pinch or double-tap to zoom in on a spot. Drag to move around.</div></div></div>`;
   const vi=$("#vi"),vb=$("#vb");
-  const set=n=>{z=Math.min(5,Math.max(1,n));vi.style.width=(z*100)+"%"};
-  $("#vzp").onclick=()=>set(z+.5);$("#vzm").onclick=()=>set(z-.5);$("#vzf").onclick=()=>set(1);
-  vi.ondblclick=()=>set(z>=2?1:2.5);pinch(vb,()=>z,set);
+  const zp=zoomPan(vb,vi);$("#vzp").onclick=()=>zp.by(1.5);$("#vzm").onclick=()=>zp.by(1/1.5);$("#vzf").onclick=()=>zp.reset();
+  vi.onload=()=>zp.fit();
   $("#vzo").onclick=e=>{orig=!orig;vi.src=U("/img/"+r.id+(orig?"?orig=1":""));e.target.textContent=orig?"Cleaned":"Original"};
   $("#vcl").onclick=()=>L.innerHTML="";
   $("#vcr").onclick=()=>cropModal(r);
-  let d=null;vb.onpointerdown=e=>{if(e.pointerType==="mouse"){d=[e.clientX,e.clientY,vb.scrollLeft,vb.scrollTop];vb.setPointerCapture(e.pointerId)}};
-  vb.onpointermove=e=>{if(d){vb.scrollLeft=d[2]-(e.clientX-d[0]);vb.scrollTop=d[3]-(e.clientY-d[1])}};
-  vb.onpointerup=()=>{d=null};
 }
 function cropModal(r){
   if(!r)return;
@@ -475,7 +490,7 @@ function cropModal(r){
   <div class="row stk" id="rv" style="gap:.5rem"><button class="btn pri" id="ecrop" style="flex:2">Edit crop</button><button class="btn danger" id="rm" style="flex:1">Delete</button><button class="btn" id="cl" style="flex:1">Close</button></div>
   <div class="row stk" id="re" style="gap:.5rem" hidden><button class="btn pri" id="ap" style="flex:2">Re-scan with crop</button><button class="btn" id="ec" style="flex:1">Cancel</button><button class="btn danger" id="rm2" style="flex:1">Delete</button></div>
   <div class="mut" style="margin-top:.6rem">Filed under (tap a name to change):</div><div class="pchips">${mem.map(id=>`<button type="button" class="pchip pick ${r.pid===id?"sel":""}" data-mv="${id}">${r.pid===id?"&#10003; ":""}${esc(P(id).name)}</button>`).join("")}</div>
-  <div class="row zbar" id="zb" style="gap:.4rem;margin-top:.5rem"><button class="btn sm" id="zm">&minus;</button><button class="btn sm" id="zp">+</button><button class="btn sm" id="zf">Fit</button><span class="mut" style="align-self:center">Pinch or double-tap to zoom, swipe to move</span></div>
+  <div class="row zbar" id="zb" style="gap:.4rem;margin-top:.5rem"><button class="btn sm" id="zm">&minus;</button><button class="btn sm" id="zp">+</button><button class="btn sm" id="zf">Fit</button><span class="mut" style="align-self:center">Pinch or double-tap to zoom in on a spot</span></div>
   <div class="cropbox zm" id="cb"><img src="${U("/img/"+r.id)}" alt=""><svg><polygon id="pg" fill="rgba(76,141,255,.15)" stroke="#4c8dff" stroke-width="3"/></svg></div>
   <details class="ftx"><summary>Show text read from this receipt</summary><pre>${esc(r.text||"(nothing read)")}</pre></details>
   <div class="mut" id="cn" hidden>Drag the four corners to the edges of the paper, then tap Re-scan with crop at the top.</div></div></div>`;
@@ -483,8 +498,8 @@ function cropModal(r){
   const draw=()=>{const w=cb.clientWidth,h=cb.clientHeight;$("#pg").setAttribute("points",pts.map(p=>p[0]*w+","+p[1]*h).join(" "));hs.forEach((e,i)=>{e.style.left=pts[i][0]*w+"px";e.style.top=pts[i][1]*h+"px"})};
   pts.forEach((p,i)=>{const e=document.createElement("div");e.className="handle";cb.appendChild(e);hs.push(e);
     e.onpointerdown=ev=>{e.setPointerCapture(ev.pointerId);e.onpointermove=m=>{const R=cb.getBoundingClientRect();pts[i]=[Math.min(1,Math.max(0,(m.clientX-R.left)/R.width)),Math.min(1,Math.max(0,(m.clientY-R.top)/R.height))];draw()};e.onpointerup=()=>{e.onpointermove=null}}});
-  let z=1;const setZ=n=>{if(editing)return;z=Math.min(5,Math.max(1,n));img.style.width=(z*100)+"%"};pinch(cb,()=>z,setZ);img.ondblclick=()=>setZ(z>=2?1:2.5);$("#zp").onclick=()=>setZ(z+.5);$("#zm").onclick=()=>setZ(z-.5);$("#zf").onclick=()=>setZ(1);
-  let editing=false;const setMode=on=>{editing=on;if(on){z=1;img.style.width="100%"}$("#zb").hidden=on;cb.classList.toggle("zm",!on);img.src=U("/img/"+r.id+(on?"?orig=1":""));$("#rv").hidden=on;$("#re").hidden=!on;$("#cn").hidden=!on;$("#pg").style.display=on?"":"none";hs.forEach(e=>e.style.display=on?"":"none");if(on)setTimeout(draw,50)};
+  const zp=zoomPan(cb,img,{pageScroll:true});$("#zp").onclick=()=>zp.by(1.5);$("#zm").onclick=()=>zp.by(1/1.5);$("#zf").onclick=()=>zp.reset();
+  let editing=false;const setMode=on=>{editing=on;zp.enable(!on);img.style.transform=on?"none":"";$("#zb").hidden=on;cb.classList.toggle("zm",!on);img.src=U("/img/"+r.id+(on?"?orig=1":""));$("#rv").hidden=on;$("#re").hidden=!on;$("#cn").hidden=!on;$("#pg").style.display=on?"":"none";hs.forEach(e=>e.style.display=on?"":"none");if(on)setTimeout(draw,50)};
   img.onload=()=>{if(editing)draw()};setMode(false);
   $("#ecrop").onclick=()=>setMode(true);$("#ec").onclick=()=>setMode(false);
   api("/api/receipt/"+r.id+"/quad").then(j=>{if(j&&j.ok&&Array.isArray(j.quad)){pts=j.quad;draw()}});
