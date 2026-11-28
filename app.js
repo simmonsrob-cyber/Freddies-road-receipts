@@ -5,8 +5,9 @@ let CODE="";try{CODE=localStorage.getItem("frr-code")||""}catch(e){}
 const U=p=>API+p+(CODE?(p.includes("?")?"&":"?")+"k="+encodeURIComponent(CODE):"");
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PAGE="V36",PI_NEEDS="V36";   // PI_NEEDS: oldest Pi version this page works with. Only raise it when a release changes the Pi.
-const HIST=[["V36","Pi update needed","Shows how much storage is left on the Pi"],["V35","Page only","Receipt window: tap a name instead of typing, Re-scan and Delete moved to the top"],["V34","Page only","Hotel, Non-A and Taxi upload boxes sit side by side"],["V33","Page only","Stay window split into Hotel, Non Availability and Taxi, each with one Add receipts button. Non-A button removed from the hotel row"],["V32","Page only","Hotel name and date edited with a small pencil next to the hotel name"],["V31","Page only","Non-A button on each hotel row: pick the person, then upload or take photos"],["V30","Page only","Tap or hover the 6 of 8 number for a done / missing popup, trip overview with who is missing"],["V29","Page only","Upload progress and a who-was-it check shown on screen"],["V28","Pi update needed","Crop outline starts on the detected paper edges. CNA removed, taxis can attach to a hotel"],["V27","Page only","Shrink is automatic, receipt window layout, version bar"],["V26","Page only","Stays open in place. (The V26 Pi zip only changed the version number.)"],["V25","Pi update needed","PDF and Word uploads, pick the person for Taxi and CNA"],["V24","Pi update needed","Non Availability and archive changes"],["V23","Pi update needed","Dev tools, archived missions, Taxi and CNA holder"]];const GB=n=>n>=1e9?(n/1e9).toFixed(1)+" GB":Math.round(n/1e6)+" MB";
+const PAGE="V37",PI_NEEDS="V36";   // PI_NEEDS: oldest Pi version this page works with. Only raise it when a release changes the Pi.
+const HIST=[["V37","Page only","Unchecking Non-A asks twice, then removes its receipts. Storage left shown as a bar on the green version bar"],["V36","Pi update needed","Shows how much storage is left on the Pi"],["V35","Page only","Receipt window: tap a name instead of typing, Re-scan and Delete moved to the top"],["V34","Page only","Hotel, Non-A and Taxi upload boxes sit side by side"],["V33","Page only","Stay window split into Hotel, Non Availability and Taxi, each with one Add receipts button. Non-A button removed from the hotel row"],["V32","Page only","Hotel name and date edited with a small pencil next to the hotel name"],["V31","Page only","Non-A button on each hotel row: pick the person, then upload or take photos"],["V30","Page only","Tap or hover the 6 of 8 number for a done / missing popup, trip overview with who is missing"],["V29","Page only","Upload progress and a who-was-it check shown on screen"],["V28","Pi update needed","Crop outline starts on the detected paper edges. CNA removed, taxis can attach to a hotel"],["V27","Page only","Shrink is automatic, receipt window layout, version bar"],["V26","Page only","Stays open in place. (The V26 Pi zip only changed the version number.)"],["V25","Pi update needed","PDF and Word uploads, pick the person for Taxi and CNA"],["V24","Pi update needed","Non Availability and archive changes"],["V23","Pi update needed","Dev tools, archived missions, Taxi and CNA holder"]];const GB=n=>n>=1e9?(n/1e9).toFixed(1)+" GB":Math.round(n/1e6)+" MB";
+const diskBar=()=>{const d=S.disk;if(!d||!d.total)return"";const used=Math.max(0,Math.min(100,Math.round(100*(d.total-d.free)/d.total))),low=d.free<1e9||d.free/d.total<.1;return `<div class="dbar${low?" low":""}"><i style="width:${100-used}%"></i></div><div class="dtxt">Storage: ${GB(d.free)} free of ${GB(d.total)} (${100-used}% free)${low?" &#9888; running low":""}</div>`};
 const diskTxt=()=>{const d=S.disk;if(!d)return"";const low=d.free<1e9||d.free/d.total<.1;return ` &middot; <span class="${low?"lowdisk":""}">Storage ${GB(d.free)} free of ${GB(d.total)}${low?" &#9888; running low":""}</span>`};
 const vnum=v=>+(String(v||"").replace(/\D/g,"")||0);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -70,7 +71,8 @@ function verBar(){
   if(!bar){bar=document.createElement("div");bar.id="vbar";document.querySelector("header.top").after(bar)}
   const pi=S.version||"",ok=pi&&vnum(pi)>=vnum(PI_NEEDS);
   bar.className="vbar "+(!pi?"unk":ok?"ok":"bad");
-  bar.innerHTML=!pi?`Page <b>${PAGE}</b> &middot; Pi version unknown`:ok?`Page <b>${PAGE}</b> &middot; Pi <b>${esc(pi)}</b> &middot; &#10003; no Pi update needed${diskTxt()}`:`Page <b>${PAGE}</b> &middot; Pi <b>${esc(pi)}</b> &middot; <b>Pi update needed</b> (this page needs Pi ${PI_NEEDS} or newer)`;
+  bar.innerHTML=!pi?`Page <b>${PAGE}</b> &middot; Pi version unknown`:ok?`Page <b>${PAGE}</b> &middot; Pi <b>${esc(pi)}</b> &middot; &#10003; no Pi update needed`:`Page <b>${PAGE}</b> &middot; Pi <b>${esc(pi)}</b> &middot; <b>Pi update needed</b> (this page needs Pi ${PI_NEEDS} or newer)`;
+  bar.innerHTML+=diskBar();
 }
 async function render(){popHide();
   const [,page,id]=(location.hash||"#/").split("/");
@@ -306,7 +308,7 @@ function stayPanel(t,b){
     <button class="btn pri pick">Add receipts</button>
     <div class="prog-box"></div></div>
    <div class="drop"><h2>Non-A</h2>
-    <label class="row" style="gap:.4rem;justify-content:center;min-height:36px"><input type="checkbox" class="nreq" ${req?"checked":""} ${anyN?"disabled":""}> <span>Required</span></label>
+    <label class="row" style="gap:.4rem;justify-content:center;min-height:36px"><input type="checkbox" class="nreq" ${req?"checked":""}> <span>Required</span></label>
     ${req?`<div class="row" style="justify-content:center"><span class="pill tap ${t.members.length-t.members.filter(i=>nh.has(i)).length?"bad":"ok"}" data-who="p${b.id}" data-have="${esc(t.members.filter(i=>nh.has(i)).map(i=>last(P(i))).join("|"))}" data-miss="${esc(t.members.filter(i=>!nh.has(i)).map(i=>last(P(i))).join("|"))}" role="button" tabindex="0">${t.members.filter(i=>nh.has(i)).length} of ${t.members.length}</span></div>`:`<div class="mut">Not required.</div>`}
     <button class="btn pri npick">Add receipts</button><input type="file" class="nfiles" ${FA} multiple hidden></div>
    <div class="drop"><h2>Taxi</h2><div class="mut" style="font-size:.8rem;margin-bottom:.4rem">Pick the person first</div><button class="btn pri tpick">Add receipts</button></div>
@@ -322,7 +324,15 @@ function fillStay(box){
   const fromInput=e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)upload(b,fs,HOTEL)};
   q(".pick").onclick=()=>q(".files").click();q(".tpick").onclick=()=>personUpload(t,b,"Taxi");
   q(".files").onchange=fromInput;
-  q(".nreq").onchange=async e=>{const r=await api("/api/batch/"+b.id+"/nona",{required:e.target.checked});if(!r.ok){e.target.checked=!e.target.checked;return toast(r.error||"Could not save. The Pi may need the latest update.")}await refresh();fillStay(box)};
+  q(".nreq").onchange=async e=>{
+    if(e.target.checked){const r=await api("/api/batch/"+b.id+"/nona",{required:true});if(!r.ok){e.target.checked=false;return toast(r.error||"Could not save. The Pi may need the latest update.")}await refresh();return fillStay(box)}
+    e.target.checked=true;
+    const nr=b.receipts.filter(x=>x.tag===NONA);
+    if(!confirm("Turn off Non Availability for this stay. Are you sure?"))return;
+    if(nr.length&&!confirm("This will permanently delete the "+nr.length+" Non Availability receipt"+(nr.length>1?"s":"")+" already filed for this stay, photos and scans included. This cannot be undone. Are you sure?"))return;
+    for(const x of nr){const d=await api("/api/receipt/"+x.id+"/delete",{});if(!d.ok)return toast(d.error||"Could not delete a receipt.")}
+    const r=await api("/api/batch/"+b.id+"/nona",{required:false});if(!r.ok)return toast(r.error||"Could not save.");
+    await refresh();toast(nr.length?"Non Availability turned off and its receipts removed":"Non Availability turned off");fillStay(box)};
   q(".npick").onclick=()=>q(".nfiles").click();q(".nfiles").onchange=e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)upload(b,fs,NONA)};
   const dz=q(".drop");
   ["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("over")}));
