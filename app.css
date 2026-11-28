@@ -129,3 +129,7 @@ header.top h1{text-align:center}
 .candbtns .btn.dim{opacity:.7}
 .cropbox.zm{overflow:hidden;touch-action:pan-y}.cropbox.zm img{max-width:none;will-change:transform}.vbox{overflow:hidden!important;touch-action:none;position:relative}.vbox img{will-change:transform;max-width:none}
 .modal{overscroll-behavior:contain}.sheet{overscroll-behavior:contain;padding-bottom:7rem}body:has(.modal){overflow:hidden}
+.fcols{display:grid;grid-template-columns:repeat(3,1fr)}.fhead span{text-align:center;font-weight:700;font-size:.85rem;padding:.2rem 0;border-left:1px dotted rgba(127,127,127,.7)}.fhead span:first-child{border-left:0}
+.frow{border-top:1px dotted rgba(127,127,127,.7);margin-top:.3rem}.frow .who{margin:.4rem 0 .3rem}.fcell{border-left:1px dotted rgba(127,127,127,.7);padding:.25rem;min-height:2.5rem;display:grid;gap:.3rem;align-content:start}.fcell:first-child{border-left:0}
+.swp{background:var(--card);width:100%;max-width:34rem;margin:0 auto;display:flex;flex-direction:column;max-height:100dvh}.swt{display:flex;justify-content:space-between;align-items:center;padding:.5rem}.swnm{text-align:center;font-size:1.1rem;padding:0 .5rem .3rem}
+.swi{flex:1;overflow:auto;background:#000;touch-action:pan-y pinch-zoom;min-height:12rem}.swi img{width:100%;display:block}
