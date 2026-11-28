@@ -111,4 +111,5 @@ header.top h1{text-align:center}
 .stk{position:sticky;top:0;z-index:3;background:var(--card);padding:.4rem 0}
 .dbar{height:8px;border-radius:5px;background:rgba(0,0,0,.18);overflow:hidden;margin:.4rem 0 .15rem}.dbar i{display:block;height:100%;background:currentColor;opacity:.75}.dbar.low i{background:#c0392b;opacity:1}.dtxt{font-size:.8rem;opacity:.9}
 .vbar .dbar,.vbar .dtxt{flex:0 0 100%}
-.c5 .rcpt{animation:rprint 3s ease-out infinite}@keyframes rprint{0%{transform:translateY(-70px)}45%,100%{transform:translateY(34px)}}
+.c5 .rcpt{animation:rprint 3s ease-out infinite}@keyframes rprint{0%{transform:translateX(-170px)}50%,100%{transform:translateX(0)}}
+[hidden]{display:none!important}
