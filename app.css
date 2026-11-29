@@ -134,3 +134,4 @@ header.top h1{text-align:center}
 .swp{background:var(--card);width:100%;max-width:34rem;margin:0 auto;display:flex;flex-direction:column;max-height:100dvh}.swt{display:flex;justify-content:space-between;align-items:center;padding:.5rem}.swnm{text-align:center;font-size:1.1rem;padding:0 .5rem .3rem}
 .swi{flex:1;overflow:auto;background:#000;touch-action:pan-y pinch-zoom;min-height:12rem}.swi img{width:100%;display:block}
 .herov{font-size:.75rem;color:var(--mut);margin-top:.15rem;cursor:pointer}.herov.bad{color:var(--warn);font-weight:700}.badge.bad{color:var(--warn);border-color:var(--warn)}
+.vchip{display:inline-block;font-size:.72rem;font-weight:700;border-radius:.4rem;padding:.05rem .45rem;margin:0 .15rem;color:#fff}.vchip.good{background:#1a8a4a}.vchip.bad{background:#c62828}#ver{border:0;padding:0}
