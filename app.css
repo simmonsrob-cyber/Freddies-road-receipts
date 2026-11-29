@@ -135,3 +135,4 @@ header.top h1{text-align:center}
 .swi{flex:1;overflow:auto;background:#000;touch-action:pan-y pinch-zoom;min-height:12rem}.swi img{width:100%;display:block}
 .herov{font-size:.75rem;color:var(--mut);margin-top:.15rem;cursor:pointer}.herov.bad{color:var(--warn);font-weight:700}.badge.bad{color:var(--warn);border-color:var(--warn)}
 .vchip{display:inline-block;font-size:.72rem;font-weight:700;border-radius:.4rem;padding:.05rem .45rem;margin:0 .15rem;color:#fff}.vchip.good{background:#1a8a4a}.vchip.bad{background:#c62828}#ver{border:0;padding:0}
+.herorow{display:flex;align-items:center;justify-content:center;gap:.4rem;flex-wrap:nowrap;white-space:nowrap}.herorow .herot{font-size:1.08rem;margin-top:0}.herorow .herov{margin-top:0}.herorow .vchip{font-size:.62rem;padding:.02rem .3rem;margin:0 .1rem}
