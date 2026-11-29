@@ -142,3 +142,5 @@ header.top h1{text-align:center}
 
 
 .c5 .rcpt,.c5 .bar,.c5 .strain,.c5 .smile,.c5 .eye{animation:none!important}.fallpc{position:fixed;left:0;top:0;pointer-events:none;z-index:50;display:none;will-change:transform;transform-origin:50% 50%}
+
+.pfx{position:fixed;left:0;top:0;pointer-events:none;z-index:49;will-change:transform}
